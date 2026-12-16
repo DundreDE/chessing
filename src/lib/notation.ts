@@ -1,6 +1,10 @@
 import { Chess } from "chess.js";
 
-export function parseMove(chess: Chess, input: string) {
+export type ParseResult =
+  | { ok: true; san: string }
+  | { ok: false; reason: "invalid" | "ambiguous" };
+
+export function parseMove(chess: Chess, input: string): ParseResult {
   let s = input.trim();
   s = s.replace(/[+#!?]/g, "");
   s = s.replace(/^0-0-0$/, "O-O-O").replace(/^0-0$/, "O-O");
