@@ -7,13 +7,15 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "postinstall": "mkdir -p public/stockfish && cp node_modules/stockfish/bin/stockfish-19-lite-single.* public/stockfish/"
   },
   "dependencies": {
     "chess.js": "^1.4.0",
     "next": "16.5.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "stockfish": "^19.0.2"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
