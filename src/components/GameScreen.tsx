@@ -5,6 +5,7 @@ import { BlindGame, type GameResult } from "@/lib/game";
 import { useEffect, useRef, useState } from "react";
 import MoveInput from "./MoveInput";
 import MoveList from "./MoveList";
+import PeekBoard from "./PeekBoard";
 
 type Status = "loading" | "ready" | "thinking" | "error";
 
@@ -21,10 +22,14 @@ export default function GameScreen({
   const [moves, setMoves] = useState<string[]>([]);
   const [result, setResult] = useState<GameResult>({ over: false });
   const [status, setStatus] = useState<Status>("loading");
+  const [fen, setFen] = useState("");
+  const [peeking, setPeeking] = useState(false);
+  const [peekCount, setPeekCount] = useState(0);
 
   function sync(game: BlindGame) {
     setMoves(game.sanHistory());
     setResult(game.result());
+    setFen(game.fen());
   }
 
   async function engineTurn() {
@@ -86,6 +91,19 @@ export default function GameScreen({
     return null;
   }
 
+  function handlePeek() {
+    const game = gameRef.current;
+    if (!game || peeking) return;
+    game.usePeek();
+    setPeekCount(game.peekCount());
+    setPeeking(true);
+  }
+  useEffect(() => {
+    if (!peeking) return;
+    const t = setTimeout(() => setPeeking(false), 3000);
+    return () => clearTimeout(t);
+  }, [peeking]);
+
   return (
     <main className="mx-auto max-w-md space-y-4 p-6">
       <div className="flex items-center justify-between">
@@ -96,7 +114,7 @@ export default function GameScreen({
       </div>
 
       {status === "loading" && (
-        <p className="text-stone-400">Engine is laoding ...</p>
+        <p className="text-stone-400">Engine is loading ...</p>
       )}
       {status === "thinking" && (
         <p className="text-stone-400">Engine is thinking ...</p>
@@ -116,6 +134,29 @@ export default function GameScreen({
           {result.outcome === "loss" && "You lost"}
           {result.outcome === "draw" && "Remis"}
         </p>
+      )}
+
+      {fen && (config.stage !== 3 || peeking) && (
+        <PeekBoard
+          fen={fen}
+          side={config.side}
+          showCoords={config.stage !== 2}
+        />
+      )}
+
+      {config.stage === 3 && (
+        <div className="flex items-center gap-3">
+          <button
+            onClick={handlePeek}
+            disabled={peeking || result.over || status === "loading"}
+            className="rounded bg-stone-800 px-3  py-2 text-sm hover:bg-stone-700 disabled:opacity-50"
+          >
+            Show board (3s)
+          </button>
+          <span className="text-sm text-stone-400">
+            Peeks used: {peekCount}
+          </span>
+        </div>
       )}
 
       <MoveList moves={moves} />
