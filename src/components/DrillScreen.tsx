@@ -1,14 +1,17 @@
 "use client";
 import { useState } from "react";
+import DrillCoordinate from "./DrillCoordinate";
 import DrillSquareColor from "./DrillSquareColor";
 
-type Drill = "color" | null;
+type Drill = "color" | "coord" | null;
 
 export default function DrillsScreen({ onExit }: { onExit: () => void }) {
   const [active, setActive] = useState<Drill>(null);
 
   if (active === "color")
     return <DrillSquareColor onExit={() => setActive(null)} />;
+  if (active === "coord")
+    return <DrillCoordinate onExit={() => setActive(null)} />;
 
   return (
     <main className="mx-auto max-w-md space-y-4 p-6">
@@ -25,6 +28,15 @@ export default function DrillsScreen({ onExit }: { onExit: () => void }) {
         Square colors
         <span className="block text-sm text-stone-400">
           Is this square light or dark?
+        </span>
+      </button>
+      <button
+        onClick={() => setActive("coord")}
+        className="w-full rounded bg-stone-800 px-4 py-3 text-left hover:bg-stone-700"
+      >
+        Coordinate to field
+        <span className="block text-sm text-stone">
+          Tap the square that matches the coordinate.
         </span>
       </button>
     </main>
