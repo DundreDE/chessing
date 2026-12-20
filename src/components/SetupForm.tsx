@@ -36,8 +36,10 @@ function Group<T extends string | number>(props: {
 
 export default function SetupForm({
   onStart,
+  onDrills,
 }: {
   onStart: (c: GameConfig) => void;
+  onDrills: () => void;
 }) {
   const [side, setSide] = useState<SideChoice>("w");
   const [level, setLevel] = useState<EngineLevel>(3);
@@ -87,6 +89,12 @@ export default function SetupForm({
         className="w-full rounded bg-emerald-400 py-3 font-bold text-white hover:bg-emerald-500"
       >
         Start the match
+      </button>
+      <button
+        onClick={onDrills}
+        className="w-full rounded bg-stone-800 py-3 font-semibold hover:bg-stone-700"
+      >
+        Drills
       </button>
     </main>
   );
