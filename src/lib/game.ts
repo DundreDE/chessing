@@ -30,7 +30,25 @@ export class BlindGame {
   sanHistory() {
     return this.chess.history();
   }
-  pgn() {
+  pgn(): string {
+    const res = this.result();
+    if (res.over) {
+      let value = "1/2-1/2";
+      if (res.outcome !== "draw") {
+        const playerWon = res.outcome === "win";
+        const whiteWon = (this.playerSide === "w") === playerWon;
+        value = whiteWon ? "1-0" : "0-1";
+      }
+      this.chess.setHeader("Result", value);
+    }
+    this.chess.setHeader(
+      "White",
+      this.playerSide === "w" ? "You" : "Stockfish",
+    );
+    this.chess.setHeader(
+      "Black",
+      this.playerSide === "b" ? "You" : "Stockfish",
+    );
     return this.chess.pgn();
   }
   usePeek() {

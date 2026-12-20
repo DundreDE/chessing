@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import MoveInput from "./MoveInput";
 import MoveList from "./MoveList";
 import PeekBoard from "./PeekBoard";
+import ResultPanel from "./ResultPanel";
 
 type Status = "loading" | "ready" | "thinking" | "error";
 
@@ -25,11 +26,13 @@ export default function GameScreen({
   const [fen, setFen] = useState("");
   const [peeking, setPeeking] = useState(false);
   const [peekCount, setPeekCount] = useState(0);
+  const [pgn, setPgn] = useState("");
 
   function sync(game: BlindGame) {
     setMoves(game.sanHistory());
     setResult(game.result());
     setFen(game.fen());
+    setPgn(game.pgn());
   }
 
   async function engineTurn() {
@@ -129,11 +132,13 @@ export default function GameScreen({
       )}
 
       {result.over && (
-        <p className="rounded bg-stone-800 p-3 font-semibold">
-          {result.outcome === "win" && "You won"}
-          {result.outcome === "loss" && "You lost"}
-          {result.outcome === "draw" && "Remis"}
-        </p>
+        <ResultPanel
+          result={result}
+          peekCount={peekCount}
+          showPeeks={config.stage === 3}
+          pgn={pgn}
+          onNewGame={onExit}
+        />
       )}
 
       {fen && (config.stage !== 3 || peeking) && (
