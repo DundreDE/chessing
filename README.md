@@ -1,6 +1,6 @@
 # Chessing
 
-Chessing is a website where you can learn and train Blindchess ( Chess without seing the Board or the figures). It has an practise mode and different difficulties for games.
+Chessing is a website where you can learn and train Blindchess ( Chess without seing the Board or the figures). It has an practise mode and different difficulties for games. You can export your game afterwards in PGN format to share it with friend or analyze it with something like chess.com
 
 **Live Demo:** [Chessing](https://chessing-swart.vercel.app)
 
