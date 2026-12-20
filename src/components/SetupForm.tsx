@@ -14,7 +14,7 @@ function Group<T extends string | number>(props: {
 }) {
   return (
     <div className="space-y-2">
-      <h2 className="text-sm font-semibold text-zinc-400">{props.title}</h2>
+      <h2 className="text-sm font-semibold text-stone-400">{props.title}</h2>
       <div className="flex flex-wrap gap-2">
         {props.options.map((o) => (
           <button
@@ -23,7 +23,7 @@ function Group<T extends string | number>(props: {
             className={`rounded px-3 py-2 text-sm ${
               props.value === o.value
                 ? "bg-emerald-600 text-white"
-                : "bg-stone-800 text-stone-300 hover:bg-zinc-700"
+                : "bg-stone-800 text-stone-300 hover:bg-stone-700"
             }`}
           >
             {o.label}
@@ -52,6 +52,42 @@ export default function SetupForm({
   return (
     <main className="mx-auto max-w-md space-y-6 p-6">
       <h1 className="text-2xl font-bold">Chess in Your Head</h1>
+
+      <Group
+        title="Your site"
+        value={side}
+        onChange={setSide}
+        options={[
+          { value: "w", label: "White" },
+          { value: "b", label: "Black" },
+          { value: "random", label: "Random" },
+        ]}
+      />
+      <Group
+        title="Egine strength"
+        value={level}
+        onChange={setLevel}
+        options={([1, 2, 3, 4, 5] as EngineLevel[]).map((l) => ({
+          value: l,
+          label: String(l),
+        }))}
+      />
+      <Group
+        title="Blind-Stage"
+        value={stage}
+        onChange={setStage}
+        options={[
+          { value: 1, label: "Board visible" },
+          { value: 2, label: "Only figures" },
+          { value: 3, label: "Fully blind" },
+        ]}
+      />
+      <button
+        onClick={start}
+        className="w-full rounded bg-emerald-400 py-3 font-bold text-white hover:bg-emerald-500"
+      >
+        Start the match
+      </button>
     </main>
   );
 }

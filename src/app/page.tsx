@@ -1,14 +1,13 @@
 "use client";
-import { Engine } from "@/lib/engine";
-import { Chess } from "chess.js";
-import { useEffect } from "react";
+import GameScreen from "@/components/GameScreen";
+import SetupForm from "@/components/SetupForm";
+import type { GameConfig } from "@/lib/config";
+import { useState } from "react";
 
 export default function Page() {
-  useEffect(() => {
-    Engine.create()
-      .then((e) => e.bestMove(new Chess().fen(), 3))
-      .then((m) => console.log("Engines turn:", m))
-      .catch((err) => console.error(err));
-  }, []);
-  return <p>See console</p>;
+  const [config, setConfig] = useState<GameConfig | null>(null);
+
+  if (!config) return <SetupForm onStart={setConfig} />;
+
+  return <GameScreen config={config} onExit={() => setConfig(null)} />;
 }
