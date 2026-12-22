@@ -5,8 +5,6 @@ import {
   COLOR_EN,
   moveLabel,
   questionText,
-  speak,
-  spokenMove,
   TYPE_EN,
   type Round,
 } from "@/lib/visualize";
@@ -22,7 +20,7 @@ const COLORS: Color[] = ["w", "b"];
 export default function BoardMemoryDrill({ onExit }: { onExit: () => void }) {
   const [plies, setPlies] = useState(4);
   const [msPerPlay, setMsPerPlay] = useState(2500);
-  const [voice, setVoice] = useState(false);
+
   const [round, setRound] = useState<Round | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
   const [shown, setShown] = useState(0);
@@ -30,12 +28,7 @@ export default function BoardMemoryDrill({ onExit }: { onExit: () => void }) {
   const [results, setResults] = useState<Result[]>([]);
   const [text, setText] = useState("");
 
-  useEffect(() => {
-    return () => window.speechSynthesis?.cancel();
-  }, []);
-
   function start() {
-    if (voice) speak("Ready");
     setRound(buildRound(plies, 3));
     setShown(0);
     setQIndex(0);
@@ -51,12 +44,6 @@ export default function BoardMemoryDrill({ onExit }: { onExit: () => void }) {
     }, msPerPlay);
     return () => clearTimeout(t);
   }, [phase, shown, round, msPerPlay]);
-
-  useEffect(() => {
-    if (phase === "watch" && voice && round && shown > 0) {
-      speak(spokenMove(round.moves[shown - 1]));
-    }
-  }, [phase, shown, voice, round]);
 
   function answer(given: string) {
     if (!round) return;
@@ -109,14 +96,7 @@ export default function BoardMemoryDrill({ onExit }: { onExit: () => void }) {
               className="w-full"
             />
           </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={voice}
-              onChange={(e) => setVoice(e.target.checked)}
-            />
-            Voice: moves are spoken, not shown
-          </label>
+
           <button
             onClick={start}
             className="w-full rounded bg-emerald-600 py-3 font-semibold text-white"
@@ -130,9 +110,7 @@ export default function BoardMemoryDrill({ onExit }: { onExit: () => void }) {
         <div className="flex h-40 items-center justify-center font-mono text-5xl">
           {shown === 0
             ? "Memorize the moves"
-            : voice
-              ? "Listen..."
-              : moveLabel(shown - 1, round.moves[shown - 1])}
+            : moveLabel(shown - 1, round.moves[shown - 1])}
         </div>
       )}
 

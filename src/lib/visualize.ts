@@ -95,39 +95,3 @@ export function moveLabel(index: number, san: string): string {
   const nr = Math.floor(index / 2) + 1;
   return `${nr}${index % 2 === 0 ? "." : "..."} ${san}`;
 }
-
-const SPOKEN: Record<string, string> = {
-  N: "Knight",
-  B: "Bishop",
-  R: "Rook",
-  Q: "Queen",
-  K: "King",
-};
-
-export function spokenMove(san: string): string {
-  const check = san.endsWith("#")
-    ? " checkmate"
-    : san.endsWith("+")
-      ? " check"
-      : "";
-  const core = san.replace(/[+#]/g, "");
-  if (core === "O-O") return "castles kingside" + check;
-  if (core === "O-O-O") return "castles queenside" + check;
-  const promo = core.match(/=([NBRQ])/);
-  const body = core.replace(/=[NBRQ]/, "");
-  const words = body
-    .split("")
-    .map((ch) => (ch === "x" ? "takes" : (SPOKEN[ch] ?? ch)));
-  return (
-    words.join(" ") + (promo ? ` promotes to ${SPOKEN[promo[1]]}` : "") + check
-  );
-}
-
-export function speak(text: string, rate = 0.9) {
-  if (typeof window === "undefined" || !window.speechSynthesis) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = "en-US";
-  u.rate = rate;
-  window.speechSynthesis.speak(u);
-}
