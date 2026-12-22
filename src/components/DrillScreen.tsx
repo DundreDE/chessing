@@ -1,9 +1,10 @@
 "use client";
 import { useState } from "react";
+import BoardMemoryDrill from "./BoardMemoryDrill";
 import DrillCoordinate from "./DrillCoordinate";
 import DrillSquareColor from "./DrillSquareColor";
 
-type Drill = "color" | "coord" | null;
+type Drill = "color" | "coord" | "memory" | null;
 
 export default function DrillsScreen({ onExit }: { onExit: () => void }) {
   const [active, setActive] = useState<Drill>(null);
@@ -12,6 +13,8 @@ export default function DrillsScreen({ onExit }: { onExit: () => void }) {
     return <DrillSquareColor onExit={() => setActive(null)} />;
   if (active === "coord")
     return <DrillCoordinate onExit={() => setActive(null)} />;
+  if (active === "memory")
+    return <BoardMemoryDrill onExit={() => setActive(null)} />;
 
   return (
     <main className="mx-auto max-w-md space-y-4 p-6">
@@ -37,6 +40,15 @@ export default function DrillsScreen({ onExit }: { onExit: () => void }) {
         Coordinate to field
         <span className="block text-sm text-stone">
           Tap the square that matches the coordinate.
+        </span>
+      </button>
+      <button
+        onClick={() => setActive("memory")}
+        className="w-full rounded bg-stone-800 px-4 py-3 text-left hover:bg-stone-700"
+      >
+        Board from Memory
+        <span className="block text-sm text-stone">
+          Memorize the moves, then answer quastions about positions.
         </span>
       </button>
     </main>
