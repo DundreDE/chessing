@@ -2,9 +2,11 @@
 import { useState } from "react";
 import BoardMemoryDrill from "./BoardMemoryDrill";
 import DrillCoordinate from "./DrillCoordinate";
+import DrillDiagonals from "./DrillDiagonals";
+import DrillKnightDistance from "./DrillKnightDistance";
 import DrillSquareColor from "./DrillSquareColor";
 
-type Drill = "color" | "coord" | "memory" | null;
+type Drill = "color" | "coord" | "memory" | "knight" | "diagonal" | null;
 
 export default function DrillsScreen({ onExit }: { onExit: () => void }) {
   const [active, setActive] = useState<Drill>(null);
@@ -15,6 +17,10 @@ export default function DrillsScreen({ onExit }: { onExit: () => void }) {
     return <DrillCoordinate onExit={() => setActive(null)} />;
   if (active === "memory")
     return <BoardMemoryDrill onExit={() => setActive(null)} />;
+  if (active === "knight")
+    return <DrillKnightDistance onExit={() => setActive(null)} />;
+  if (active === "diagonal")
+    return <DrillDiagonals onExit={() => setActive(null)} />;
 
   return (
     <main className="mx-auto max-w-md space-y-4 p-6">
@@ -49,6 +55,24 @@ export default function DrillsScreen({ onExit }: { onExit: () => void }) {
         Board from Memory
         <span className="block text-sm text-stone">
           Memorize the moves, then answer quastions about positions.
+        </span>
+      </button>
+      <button
+        onClick={() => setActive("knight")}
+        className="w-full rounded bg-stone-800 px-4 py-3 text-left hover:bg-stone-700"
+      >
+        Knight distance
+        <span className="block text-sm text-stone-400">
+          How many moves between two squares?
+        </span>
+      </button>
+      <button
+        onClick={() => setActive("diagonal")}
+        className="w-full rounded bg-stone-800 px-4 py-3 text-left hover:bg-stone-700"
+      >
+        Diagonals
+        <span className="block text-sm text-stone-400">
+          Saw diagonal? How far does a bishop reach?
         </span>
       </button>
     </main>
