@@ -43,7 +43,7 @@ export default function SetupForm({
 }) {
   const [side, setSide] = useState<SideChoice>("w");
   const [level, setLevel] = useState<EngineLevel>(3);
-  const [stage, setStage] = useState<BlindStage>(3);
+  const [stage, setStage] = useState<BlindStage>(4);
 
   function start() {
     const realSide: Side =
@@ -81,7 +81,9 @@ export default function SetupForm({
         options={[
           { value: 1, label: "Board visible" },
           { value: 2, label: "Only figures" },
-          { value: 3, label: "Fully blind" },
+          { value: 3, label: "Piece list" },
+          { value: 4, label: "Move list" },
+          { value: 5, label: "No help" },
         ]}
       />
       <button

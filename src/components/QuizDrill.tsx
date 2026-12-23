@@ -21,7 +21,6 @@ export default function QuizDrill({ title, makeItem, onExit }: Props) {
   useEffect(() => {
     setItem(makeItem());
   }, [makeItem]);
-
   useEffect(() => {
     if (!picked || !item) return;
     const t = setTimeout(

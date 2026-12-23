@@ -7,6 +7,7 @@ import MoveInput from "./MoveInput";
 import MoveList from "./MoveList";
 import PeekBoard from "./PeekBoard";
 import ResultPanel from "./ResultPanel";
+import { pieceList } from "@/lib/assist";
 
 type Status = "loading" | "ready" | "thinking" | "error";
 
@@ -107,6 +108,10 @@ export default function GameScreen({
     return () => clearTimeout(t);
   }, [peeking]);
 
+  const blind = config.stage >= 3;
+  const pieces = config.stage === 3 && fen ? pieceList(fen) : null;
+  const lastMove = moves[moves.length - 1] ?? "-";
+
   return (
     <main className="mx-auto max-w-md space-y-4 p-6">
       <div className="flex items-center justify-between">
@@ -135,13 +140,13 @@ export default function GameScreen({
         <ResultPanel
           result={result}
           peekCount={peekCount}
-          showPeeks={config.stage === 3}
+          showPeeks={blind}
           pgn={pgn}
           onNewGame={onExit}
         />
       )}
 
-      {fen && (config.stage !== 3 || peeking) && (
+      {fen && (!blind || peeking) && (
         <PeekBoard
           fen={fen}
           side={config.side}
@@ -149,7 +154,18 @@ export default function GameScreen({
         />
       )}
 
-      {config.stage === 3 && (
+      {!peeking && pieces && (
+        <div className="space-y-2 font-mono text-sm">
+          <p>
+            <span className="text-stone-400">White:</span> {pieces.w.join(" ")}
+          </p>
+          <p>
+            <span className="text-stone-400">Black:</span> {pieces.b.join(" ")}
+          </p>
+        </div>
+      )}
+
+      {blind && (
         <div className="flex items-center gap-3">
           <button
             onClick={handlePeek}
@@ -164,7 +180,11 @@ export default function GameScreen({
         </div>
       )}
 
-      <MoveList moves={moves} />
+      {config.stage === 5 ? (
+        <p className="font-mono text-sm">Last move: {lastMove}</p>
+      ) : (
+        <MoveList moves={moves} />
+      )}
       <MoveInput
         disabled={status !== "ready" || result.over}
         onSubmit={handleMove}
