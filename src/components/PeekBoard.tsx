@@ -2,7 +2,7 @@ import type { Side } from "@/lib/game";
 import { Chess } from "chess.js";
 import { useState } from "react";
 
-const GLYPHS: Record<string, string> = {
+export const GLYPHS: Record<string, string> = {
   k: "♚",
   q: "♛",
   r: "♜",
