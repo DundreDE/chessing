@@ -28,7 +28,7 @@ To run this project locally you must clone the repo and have nodejs installed. T
 
 ```bash
 git clone https://github.com/DundreDE/chessing.git
-cd retrain
+cd chessing
 npm install
 npm run dev
 ```
@@ -37,7 +37,7 @@ Or to test the production build instead:
 
 ```bash
 git clone https://github.com/DundreDE/chessing.git
-cd retrain
+cd chessing
 npm install
 npm run build
 npm run start
