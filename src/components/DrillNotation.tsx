@@ -5,6 +5,7 @@ import {
   type NotationItem,
 } from "@/lib/notationDrill";
 import { useEffect, useState } from "react";
+import MoveBoard from "./MoveBoard";
 
 type Mode = "write" | "play";
 
@@ -50,6 +51,10 @@ export default function DrillNotation({ onExit }: { onExit: () => void }) {
   function onSquare(sq: string) {
     if (!item || ok !== null) return;
     if (picks.length === 0) {
+      setPicks([sq]);
+      return;
+    }
+    if (picks[0] === sq) {
       setPicks([]);
       return;
     }
@@ -80,9 +85,81 @@ export default function DrillNotation({ onExit }: { onExit: () => void }) {
             ["play", "Notation to Board"],
           ] as [Mode, string][]
         ).map(([m, label]) => (
-          <button key={m}></button>
+          <button
+            key={m}
+            onClick={() => switchMode(m)}
+            className={`rounded px-2 py-2 text-sm ${
+              mode === m ? "bg-stone-600" : "bg-stone-800 hover:bg-stone-700"
+            }`}
+          >
+            {label}
+          </button>
         ))}
       </div>
+
+      <p className="text-sm text-stone-400">
+        {score.correct} / {score.total} correct
+      </p>
+
+      {item && (
+        <div className="space-y-4">
+          <p className="text-lg">
+            {mode === "write" ? (
+              <>Write this move ({item.side === "w" ? "White" : "Black"}):</>
+            ) : (
+              <>
+                Play{" "}
+                <span className="font-mono font-bold">{item.move.san}</span>(
+                {item.side === "w" ? "White" : "Black"}):
+              </>
+            )}
+          </p>
+          <MoveBoard
+            fen={item.fen}
+            side={item.side}
+            highlight={highlight}
+            selected={mode === "play" ? picks : []}
+            onSquare={mode === "play" ? onSquare : undefined}
+          />
+
+          {mode === "write" && !showAnswer && (
+            <form onSubmit={submit} className="flex gap-2">
+              <input
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                autoFocus
+                autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck={false}
+                placeholder="e.g. Nf3, exd5, O-O"
+                className="w-full rounded bg-stone-800 px-3 py-2 font-mono"
+              />
+              <button className="rounded bg-stone-700 px-4 hover:bg-stone-600">
+                OK
+              </button>
+            </form>
+          )}
+
+          {showAnswer && (
+            <div className="space-y-3">
+              <p className={ok ? "text-emerald-400" : "text-red-400"}>
+                {ok
+                  ? "Correct."
+                  : mode === "write"
+                    ? `Wrong. Correct notation: ${item.move.san}`
+                    : `Wrong. It was ${item.move.from} to ${item.move.to}.`}
+              </p>
+              <button
+                onClick={next}
+                autoFocus
+                className="w-full rounded bg-stone-700 py-3 font-semibold hover:bg-stone-600"
+              >
+                Next
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </main>
   );
 }
