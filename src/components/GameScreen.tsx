@@ -8,6 +8,7 @@ import MoveList from "./MoveList";
 import PeekBoard from "./PeekBoard";
 import ResultPanel from "./ResultPanel";
 import { pieceList } from "@/lib/assist";
+import Replay from "./Replay";
 
 type Status = "loading" | "ready" | "thinking" | "error";
 
@@ -137,13 +138,16 @@ export default function GameScreen({
       )}
 
       {result.over && (
-        <ResultPanel
-          result={result}
-          peekCount={peekCount}
-          showPeeks={blind}
-          pgn={pgn}
-          onNewGame={onExit}
-        />
+        <>
+          <ResultPanel
+            result={result}
+            peekCount={peekCount}
+            showPeeks={blind}
+            pgn={pgn}
+            onNewGame={onExit}
+          />
+          <Replay moves={moves} side={config.side} />
+        </>
       )}
 
       {fen && (!blind || peeking) && (

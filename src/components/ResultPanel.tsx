@@ -62,7 +62,7 @@ export default function ResultPanel({
         </button>
         <button
           onClick={onNewGame}
-          className="rounded bg-emerald-600 px-3 py-2 test-sm text-white hover:bg-emerald-500"
+          className="rounded bg-emerald-600 px-3 py-2 text-sm text-white hover:bg-emerald-500"
         >
           New Match
         </button>
