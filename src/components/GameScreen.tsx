@@ -1,14 +1,15 @@
 "use client";
+import { pieceList } from "@/lib/assist";
 import type { GameConfig } from "@/lib/config";
 import { Engine } from "@/lib/engine";
 import { BlindGame, type GameResult } from "@/lib/game";
 import { useEffect, useRef, useState } from "react";
 import MoveInput from "./MoveInput";
 import MoveList from "./MoveList";
+import NotationHelp from "./NotationHelp";
 import PeekBoard from "./PeekBoard";
-import ResultPanel from "./ResultPanel";
-import { pieceList } from "@/lib/assist";
 import Replay from "./Replay";
+import ResultPanel from "./ResultPanel";
 
 type Status = "loading" | "ready" | "thinking" | "error";
 
@@ -193,6 +194,7 @@ export default function GameScreen({
         disabled={status !== "ready" || result.over}
         onSubmit={handleMove}
       />
+      <NotationHelp />
     </main>
   );
 }
