@@ -8,4 +8,5 @@ export type GameConfig = {
   level: EngineLevel;
   stage: BlindStage;
   maxPeeks: number | null;
+  startFen: string | null;
 };

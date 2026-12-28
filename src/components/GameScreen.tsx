@@ -60,7 +60,7 @@ export default function GameScreen({
     let cancelled = false;
     let engine: Engine | null = null;
 
-    const game = new BlindGame(config.side);
+    const game = new BlindGame(config.side, config.startFen ?? undefined);
     gameRef.current = game;
     sync(game);
     setStatus("loading");
@@ -167,7 +167,12 @@ export default function GameScreen({
             stats={stats}
             onNewGame={onExit}
           />
-          <Replay moves={moves} side={config.side} stats={stats} />
+          <Replay
+            moves={moves}
+            side={config.side}
+            stats={stats}
+            startFen={config.startFen}
+          />
         </>
       )}
 

@@ -8,9 +8,9 @@ export type RPiece = {
   square: string;
 };
 
-export function startPiece(): RPiece[] {
+export function startPiece(fen?: string): RPiece[] {
   const out: RPiece[] = [];
-  const board = new Chess().board();
+  const board = new Chess(fen).board();
   for (const row of board) {
     for (const sq of row) {
       if (sq) {
@@ -42,9 +42,9 @@ export type Frame = {
   to?: string;
 };
 
-export function buildFrames(sans: string[]): Frame[] {
-  const chess = new Chess();
-  const frames: Frame[] = [{ pieces: startPiece() }];
+export function buildFrames(sans: string[], startFen?: string): Frame[] {
+  const chess = new Chess(startFen);
+  const frames: Frame[] = [{ pieces: startPiece(startFen) }];
 
   for (const san of sans) {
     const m = chess.move(san);

@@ -1,5 +1,6 @@
 "use client";
 import type { BlindStage, GameConfig } from "@/lib/config";
+import { ENDGAMES } from "@/lib/endgames";
 import type { Side } from "@/lib/game";
 import type { EngineLevel } from "@/lib/levels";
 import { useState } from "react";
@@ -45,15 +46,18 @@ export default function SetupForm({
   const [level, setLevel] = useState<EngineLevel>(3);
   const [stage, setStage] = useState<BlindStage>(4);
   const [peeks, setPeeks] = useState(3);
+  const [endgame, setEndgame] = useState("none");
 
   function start() {
     const realSide: Side =
       side === "random" ? (Math.random() < 0.5 ? "w" : "b") : side;
+    const eg = ENDGAMES.find((e) => e.id === endgame);
     onStart({
       side: realSide,
       level,
       stage,
       maxPeeks: stage >= 3 && peeks !== 0 ? peeks : null,
+      startFen: eg ? eg.fen[realSide] : null,
     });
   }
 
@@ -105,6 +109,15 @@ export default function SetupForm({
           ]}
         />
       )}
+      <Group
+        title="Start position"
+        value={endgame}
+        onChange={setEndgame}
+        options={[
+          { value: "none", label: "Normal game" },
+          ...ENDGAMES.map((e) => ({ value: e.id, label: e.label })),
+        ]}
+      />
       <button
         onClick={start}
         className="w-full rounded bg-emerald-400 py-3 font-bold text-white hover:bg-emerald-500"

@@ -20,7 +20,12 @@ export class BlindGame {
   private chess = new Chess();
   private peeks = 0;
 
-  constructor(private playerSide: Side) {}
+  constructor(
+    private playerSide: Side,
+    startFen?: string,
+  ) {
+    this.chess = new Chess(startFen);
+  }
   fen() {
     return this.chess.fen();
   }

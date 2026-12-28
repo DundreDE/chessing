@@ -9,12 +9,17 @@ export default function Replay({
   moves,
   side,
   stats = [],
+  startFen,
 }: {
   moves: string[];
   side: Side;
   stats?: MoveStat[];
+  startFen?: string | null;
 }) {
-  const frames = useMemo(() => buildFrames(moves), [moves]);
+  const frames = useMemo(
+    () => buildFrames(moves, startFen ?? undefined),
+    [moves, startFen],
+  );
   const [index, setIndex] = useState(0);
   const last = frames.length - 1;
   const [playing, setPlaying] = useState(false);
