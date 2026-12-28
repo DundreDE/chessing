@@ -3,6 +3,7 @@ import { pieceList } from "@/lib/assist";
 import type { GameConfig } from "@/lib/config";
 import { Engine } from "@/lib/engine";
 import { BlindGame, type GameResult } from "@/lib/game";
+import type { MoveStat } from "@/lib/stats";
 import { useEffect, useRef, useState } from "react";
 import MoveInput from "./MoveInput";
 import MoveList from "./MoveList";
@@ -22,7 +23,9 @@ export default function GameScreen({
 }) {
   const gameRef = useRef<BlindGame | null>(null);
   const engineRef = useRef<Engine | null>(null);
-
+  const turnStart = useRef(0);
+  const illegalRef = useRef(0);
+  const peeksRef = useRef(0);
   const [moves, setMoves] = useState<string[]>([]);
   const [result, setResult] = useState<GameResult>({ over: false });
   const [status, setStatus] = useState<Status>("loading");
@@ -30,6 +33,7 @@ export default function GameScreen({
   const [peeking, setPeeking] = useState(false);
   const [peekCount, setPeekCount] = useState(0);
   const [pgn, setPgn] = useState("");
+  const [stats, setStats] = useState<MoveStat[]>([]);
 
   function sync(game: BlindGame) {
     setMoves(game.sanHistory());
@@ -82,15 +86,28 @@ export default function GameScreen({
     };
   }, [config]);
 
+  useEffect(() => {
+    if (status === "ready") turnStart.current = Date.now();
+  }, [status]);
+
   async function handleMove(text: string): Promise<string | null> {
     const game = gameRef.current;
     if (!game || status !== "ready") return "Please wait a moment.";
     const r = game.playerMove(text);
     if (!r.ok) {
+      if (r.reason !== "ambiguous") illegalRef.current += 1;
       return r.reason === "ambiguous"
         ? "Turn not clearly defined."
         : "Turn not possible.";
     }
+    const stat: MoveStat = {
+      ms: Date.now() - turnStart.current,
+      illegal: illegalRef.current,
+      peeks: peeksRef.current,
+    };
+    setStats((s) => [...s, stat]);
+    illegalRef.current = 0;
+    peeksRef.current = 0;
     sync(game);
     if (game.result().over) return null;
     await engineTurn();
@@ -101,6 +118,7 @@ export default function GameScreen({
     const game = gameRef.current;
     if (!game || peeking) return;
     game.usePeek();
+    peeksRef.current += 1;
     setPeekCount(game.peekCount());
     setPeeking(true);
   }
@@ -145,6 +163,7 @@ export default function GameScreen({
             peekCount={peekCount}
             showPeeks={blind}
             pgn={pgn}
+            stats={stats}
             onNewGame={onExit}
           />
           <Replay moves={moves} side={config.side} />

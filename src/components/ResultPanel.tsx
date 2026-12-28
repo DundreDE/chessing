@@ -1,5 +1,6 @@
 "use client";
 import type { GameResult } from "@/lib/game";
+import { summarize, type MoveStat } from "@/lib/stats";
 import { useState } from "react";
 
 type FinishedResult = Extract<GameResult, { over: true }>;
@@ -23,15 +24,18 @@ export default function ResultPanel({
   peekCount,
   showPeeks,
   pgn,
+  stats,
   onNewGame,
 }: {
   result: FinishedResult;
   peekCount: number;
   showPeeks: boolean;
   pgn: string;
+  stats: MoveStat[];
   onNewGame: () => void;
 }) {
   const [copied, setCopied] = useState(false);
+  const summary = summarize(stats);
 
   async function copy() {
     try {
@@ -46,6 +50,18 @@ export default function ResultPanel({
       <h2 className="text-lg font-semibold"> {OUTCOMES[result.outcome]}</h2>
       <p className="text-sm text-stone-400">{REASONS[result.reason]}</p>
       {showPeeks && <p className="text-sm">Peeks used: {peekCount}</p>}
+
+      {summary && (
+        <ul className="space-y-1 text-sm text-stone-300">
+          <li>Your moves: {summary.moves}</li>
+          <li>Illegal attempts: {summary.illegal}</li>
+          <li>Average time per move: {summary.avgSeconds.toFixed(0)} s</li>
+          <li>
+            Slowest move: your move {summary.slowestMove} (
+            {summary.slowestSeconds.toFixed(0)} s)
+          </li>
+        </ul>
+      )}
 
       <textarea
         readOnly
