@@ -1,15 +1,18 @@
 "use client";
 import type { Side } from "@/lib/game";
 import { buildFrames } from "@/lib/replay";
+import type { MoveStat } from "@/lib/stats";
 import { useEffect, useMemo, useState } from "react";
 import ReplayBoard from "./ReplayBoard";
 
 export default function Replay({
   moves,
   side,
+  stats = [],
 }: {
   moves: string[];
   side: Side;
+  stats?: MoveStat[];
 }) {
   const frames = useMemo(() => buildFrames(moves), [moves]);
   const [index, setIndex] = useState(0);
@@ -41,6 +44,14 @@ export default function Replay({
     index === 0
       ? "Start position"
       : `${Math.ceil(index / 2)}${index % 2 === 1 ? "." : "..."} ${moves[index - 1]}`;
+
+  function plyLabel(ply: number) {
+    return `${Math.ceil(ply / 2)}${ply % 2 === 1 ? "." : "..."} ${moves[ply - 1]}`;
+  }
+
+  const flagged = stats
+    .map((s, k) => ({ ply: side === "w" ? 2 * k + 1 : 2 * k + 2, s }))
+    .filter(({ ply, s }) => ply <= last && (s.peeks > 0 || s.illegal > 0));
 
   const btn = "rounded bg-stone-700 px-3 py-2 text-sm hover:bg-stone-600";
 
@@ -76,6 +87,26 @@ export default function Replay({
       <p className="text-sm text-stone-400">
         Move {index} / {last}: {label}
       </p>
+      {flagged.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-sm text-stone-400">
+            Moves where you peeked or mistyped:
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {flagged.map(({ ply, s }) => (
+              <button
+                key={ply}
+                onClick={() => go(ply)}
+                className={`${btn} ${ply === index ? "ring-2 ring-emerald-400" : ""}`}
+              >
+                {plyLabel(ply)}
+                {s.peeks > 0 ? ` | peek ${s.peeks}` : ""}
+                {s.illegal > 0 ? ` | ${s.illegal} illegal` : ""}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

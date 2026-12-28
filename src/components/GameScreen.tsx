@@ -167,7 +167,7 @@ export default function GameScreen({
             stats={stats}
             onNewGame={onExit}
           />
-          <Replay moves={moves} side={config.side} />
+          <Replay moves={moves} side={config.side} stats={stats} />
         </>
       )}
 
