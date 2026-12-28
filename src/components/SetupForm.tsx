@@ -44,11 +44,17 @@ export default function SetupForm({
   const [side, setSide] = useState<SideChoice>("w");
   const [level, setLevel] = useState<EngineLevel>(3);
   const [stage, setStage] = useState<BlindStage>(4);
+  const [peeks, setPeeks] = useState(3);
 
   function start() {
     const realSide: Side =
       side === "random" ? (Math.random() < 0.5 ? "w" : "b") : side;
-    onStart({ side: realSide, level, stage });
+    onStart({
+      side: realSide,
+      level,
+      stage,
+      maxPeeks: stage >= 3 && peeks !== 0 ? peeks : null,
+    });
   }
 
   return (
@@ -56,7 +62,7 @@ export default function SetupForm({
       <h1 className="text-2xl font-bold">Chess in Your Head</h1>
 
       <Group
-        title="Your site"
+        title="Your side"
         value={side}
         onChange={setSide}
         options={[
@@ -66,7 +72,7 @@ export default function SetupForm({
         ]}
       />
       <Group
-        title="Egine strength"
+        title="Engine strength"
         value={level}
         onChange={setLevel}
         options={([1, 2, 3, 4, 5] as EngineLevel[]).map((l) => ({
@@ -86,6 +92,19 @@ export default function SetupForm({
           { value: 5, label: "No help" },
         ]}
       />
+      {stage >= 3 && (
+        <Group
+          title="Peeks per game"
+          value={peeks}
+          onChange={setPeeks}
+          options={[
+            { value: 1, label: "1" },
+            { value: 3, label: "3" },
+            { value: 5, label: "5" },
+            { value: 0, label: "Unlimited" },
+          ]}
+        />
+      )}
       <button
         onClick={start}
         className="w-full rounded bg-emerald-400 py-3 font-bold text-white hover:bg-emerald-500"

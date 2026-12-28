@@ -116,7 +116,7 @@ export default function GameScreen({
 
   function handlePeek() {
     const game = gameRef.current;
-    if (!game || peeking) return;
+    if (!game || peeking || noPeeksLeft) return;
     game.usePeek();
     peeksRef.current += 1;
     setPeekCount(game.peekCount());
@@ -129,6 +129,7 @@ export default function GameScreen({
   }, [peeking]);
 
   const blind = config.stage >= 3;
+  const noPeeksLeft = config.maxPeeks !== null && peekCount >= config.maxPeeks;
   const pieces = config.stage === 3 && fen ? pieceList(fen) : null;
   const lastMove = moves[moves.length - 1] ?? "-";
 
@@ -193,13 +194,16 @@ export default function GameScreen({
         <div className="flex items-center gap-3">
           <button
             onClick={handlePeek}
-            disabled={peeking || result.over || status === "loading"}
+            disabled={
+              peeking || result.over || status === "loading" || noPeeksLeft
+            }
             className="rounded bg-stone-800 px-3  py-2 text-sm hover:bg-stone-700 disabled:opacity-50"
           >
-            Show board (3s)
+            {noPeeksLeft ? "No peeks left" : "Show board (3s)"}
           </button>
           <span className="text-sm text-stone-400">
             Peeks used: {peekCount}
+            {config.maxPeeks !== null ? ` / ${config.maxPeeks}` : ""}
           </span>
         </div>
       )}
