@@ -42,6 +42,31 @@ export class Engine {
     });
   }
 
+  evalute(fen: string, depth = 12): Promise<number> {
+    const whiteToMove = fen.split(" ")[1] === "w";
+    return new Promise((resolve, reject) => {
+      let score = 0;
+      this.worker.onerror = () => reject(new Error("engine-crashed"));
+      this.worker.onmessage = (e) => {
+        const line = String(e.data);
+        if (line.startsWith("info") && line.includes(" score ")) {
+          const m = line.match(/score (cp|mate) (-?\d+)/);
+          if (m) {
+            const v = Number(m[2]);
+            score = m[1] === "cp" ? v : v > 0 ? 10000 - v : -10000 - v;
+          }
+        }
+        if (line.startsWith("bestmove")) {
+          resolve(whiteToMove ? score : -score);
+        }
+      };
+
+      this.worker.postMessage("setoption name Skill level value 20");
+      this.worker.postMessage(`position fen ${fen}`);
+      this.worker.postMessage(`go depth ${depth}`);
+    });
+  }
+
   dispose() {
     this.worker.terminate();
   }
