@@ -11,6 +11,7 @@ import NotationHelp from "./NotationHelp";
 import PeekBoard from "./PeekBoard";
 import Replay from "./Replay";
 import ResultPanel from "./ResultPanel";
+import AnalysisPanel from "./AnalysisPanel";
 
 type Status = "loading" | "ready" | "thinking" | "error";
 
@@ -171,6 +172,11 @@ export default function GameScreen({
             moves={moves}
             side={config.side}
             stats={stats}
+            startFen={config.startFen}
+          />
+          <AnalysisPanel
+            moves={moves}
+            side={config.side}
             startFen={config.startFen}
           />
         </>
