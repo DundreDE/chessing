@@ -2,19 +2,30 @@
 import type { Side } from "@/lib/game";
 import { buildFrames } from "@/lib/replay";
 import type { MoveStat } from "@/lib/stats";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import ReplayBoard from "./ReplayBoard";
+import type { Analysis, MoveClass } from "@/lib/analysis";
+
+const BADGE: Record<MoveClass, { sym: string; cls: string}> = {
+  best: { sym: "!!", cls: "bg-emerald-600" },
+  good: { sym: "!", cls: "bg-lime-700" },
+  inaccuracy: { sym: "!?", cls: "bg-yellow-600"},
+  mistake: { sym: "?", cls: "bg-orange-600" },
+  blunder: { sym: "x", cls: "bg-red-600" },
+};
 
 export default function Replay({
   moves,
   side,
   stats = [],
   startFen,
+  analysis = null,
 }: {
   moves: string[];
   side: Side;
   stats?: MoveStat[];
   startFen?: string | null;
+  analysis?: Analysis | null;
 }) {
   const frames = useMemo(
     () => buildFrames(moves, startFen ?? undefined),
@@ -92,6 +103,35 @@ export default function Replay({
       <p className="text-sm text-stone-400">
         Move {index} / {last}: {label}
       </p>
+      {analysis && (
+        <div className="grid grid-cols-[2rem_1fr_1fr] gap-1 text-sm">
+          {Array.from({ length: Math.ceil(moves.length / 2) }, (_, k) =>
+            <Fragment key={k}>
+              <span className="py-1 text-stone-500">{k + 1}.</span>
+              {[2 * k + 1, 2 * k + 2].map((ply) => {
+                const m = analysis.moves[ply - 1];
+                if (!m) return <span key={ply}/>;
+                const b = BADGE[m.cls];
+                return (
+                  <button
+                    key={ply}
+                    onClick={() => go(ply)}
+                    className={`flex items-center gap-2 rounded px-2 py-1 text-left hover:bg-stone-700 ${
+                      ply === index ? "bg-stone-700 ring-1 ring-stone-400" : ""
+                    }`}
+                  >
+                    <span>{m.san}</span>
+                    <span 
+                      className={`rounded px-1 text-xs font-semibold text-white ${b.cls}`}
+                    >{b.sym}
+                    </span>
+                  </button>
+                );
+              })}
+            </Fragment>
+          )}
+        </div>
+      )}
       {flagged.length > 0 && (
         <div className="space-y-2">
           <p className="text-sm text-stone-400">

@@ -12,6 +12,7 @@ import PeekBoard from "./PeekBoard";
 import Replay from "./Replay";
 import ResultPanel from "./ResultPanel";
 import AnalysisPanel from "./AnalysisPanel";
+import { Analysis } from "@/lib/analysis";
 
 type Status = "loading" | "ready" | "thinking" | "error";
 
@@ -35,6 +36,7 @@ export default function GameScreen({
   const [peekCount, setPeekCount] = useState(0);
   const [pgn, setPgn] = useState("");
   const [stats, setStats] = useState<MoveStat[]>([]);
+  const [analysis, setAnalysis] = useState< Analysis | null>(null);
 
   function sync(game: BlindGame) {
     setMoves(game.sanHistory());
@@ -173,11 +175,13 @@ export default function GameScreen({
             side={config.side}
             stats={stats}
             startFen={config.startFen}
+            analysis={analysis}
           />
           <AnalysisPanel
             moves={moves}
             side={config.side}
             startFen={config.startFen}
+            onDone={setAnalysis}
           />
         </>
       )}
