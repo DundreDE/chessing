@@ -47,7 +47,8 @@ export default function SetupForm({
   const [stage, setStage] = useState<BlindStage>(4);
   const [peeks, setPeeks] = useState(3);
   const [endgame, setEndgame] = useState("none");
-
+  const [against, setAgainst] = useState<"engine" | "locale">("engine");
+ 
   function start() {
     const realSide: Side =
       side === "random" ? (Math.random() < 0.5 ? "w" : "b") : side;
@@ -74,7 +75,18 @@ export default function SetupForm({
           { value: "b", label: "Black" },
           { value: "random", label: "Random" },
         ]}
+      
       />
+      {/* < Group
+        title= "Locale or against Engine?"
+        value={against}
+        onChange={setAgainst}
+        options={[
+          {value: "locale", label: "Locale"},
+          {value: "engine", label: "Engine"},
+        ]}
+        /> */}
+      {against == "engine" && (
       <Group
         title="Engine strength"
         value={level}
@@ -84,6 +96,7 @@ export default function SetupForm({
           label: String(l),
         }))}
       />
+      )}
       <Group
         title="Blind-Stage"
         value={stage}
